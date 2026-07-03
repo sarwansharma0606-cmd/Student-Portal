@@ -1,0 +1,69 @@
+{
+  "project_info": {
+    "project_number": "201828310044",
+    "firebase_url": "https://psm-studio-default-rtdb.firebaseio.com",
+    "project_id": "psm-studio",
+    "storage_bucket": "psm-studio.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:201828310044:android:00a2e07aa5d558ee7713d9",
+        "android_client_info": {
+          "package_name": "com.aistudio.studentportal.psmst"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "201828310044-el3i69kkdbpqogfjlid1ht2cqdg94k8h.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCyPBH9_YW1IN01VqIvXQgkufNAB_7Ukjk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "201828310044-el3i69kkdbpqogfjlid1ht2cqdg94k8h.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:201828310044:android:bdfa1a7d417bf22b7713d9",
+        "android_client_info": {
+          "package_name": "Psm.com"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "201828310044-el3i69kkdbpqogfjlid1ht2cqdg94k8h.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCyPBH9_YW1IN01VqIvXQgkufNAB_7Ukjk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "201828310044-el3i69kkdbpqogfjlid1ht2cqdg94k8h.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

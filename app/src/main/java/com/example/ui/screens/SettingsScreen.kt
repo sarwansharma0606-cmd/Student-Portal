@@ -25,11 +25,16 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.ui.components.GlassCard
 import com.example.ui.state.LocalAppState
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.UserProfileChangeRequest
+import android.widget.Toast
 
 @Composable
 fun SettingsScreen(onLogout: () -> Unit) {
     val context = LocalContext.current
     val appState = LocalAppState.current
+    val auth = FirebaseAuth.getInstance()
+
     
     var showAboutDialog by remember { mutableStateOf(false) }
     var showEditProfileDialog by remember { mutableStateOf(false) }
@@ -203,8 +208,9 @@ fun SettingsScreen(onLogout: () -> Unit) {
 
     if (showEditProfileDialog) {
         var tempName by remember { mutableStateOf(appState.userName) }
+        var isLoading by remember { mutableStateOf(false) }
         AlertDialog(
-            onDismissRequest = { showEditProfileDialog = false },
+            onDismissRequest = { if (!isLoading) showEditProfileDialog = false },
             title = { Text(if (appState.language == "English") "Edit Profile" else "प्रोफ़ाइल संपादित करें") },
             text = {
                 OutlinedTextField(
@@ -214,18 +220,36 @@ fun SettingsScreen(onLogout: () -> Unit) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = { appState.userName = tempName; showEditProfileDialog = false }) { Text(if (appState.language == "English") "Save" else "सहेजें") }
+                TextButton(
+                    enabled = !isLoading,
+                    onClick = {
+                        isLoading = true
+                        val profileUpdates = UserProfileChangeRequest.Builder()
+                            .setDisplayName(tempName)
+                            .build()
+                        auth.currentUser?.updateProfile(profileUpdates)?.addOnCompleteListener { task ->
+                            isLoading = false
+                            if (task.isSuccessful) {
+                                appState.userName = tempName
+                                showEditProfileDialog = false
+                            } else {
+                                Toast.makeText(context, "Failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                ) { Text(if (appState.language == "English") "Save" else "सहेजें") }
             },
             dismissButton = {
-                TextButton(onClick = { showEditProfileDialog = false }) { Text(if (appState.language == "English") "Cancel" else "रद्द करें") }
+                TextButton(onClick = { if (!isLoading) showEditProfileDialog = false }) { Text(if (appState.language == "English") "Cancel" else "रद्द करें") }
             }
         )
     }
 
     if (showChangeEmailDialog) {
         var tempEmail by remember { mutableStateOf(appState.userEmail) }
+        var isLoading by remember { mutableStateOf(false) }
         AlertDialog(
-            onDismissRequest = { showChangeEmailDialog = false },
+            onDismissRequest = { if (!isLoading) showChangeEmailDialog = false },
             title = { Text(if (appState.language == "English") "Change Email" else "ईमेल बदलें") },
             text = {
                 OutlinedTextField(
@@ -235,18 +259,34 @@ fun SettingsScreen(onLogout: () -> Unit) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = { appState.userEmail = tempEmail; showChangeEmailDialog = false }) { Text(if (appState.language == "English") "Save" else "सहेजें") }
+                TextButton(
+                    enabled = !isLoading,
+                    onClick = {
+                        isLoading = true
+                        auth.currentUser?.verifyBeforeUpdateEmail(tempEmail)?.addOnCompleteListener { task ->
+                            isLoading = false
+                            if (task.isSuccessful) {
+                                appState.userEmail = tempEmail
+                                showChangeEmailDialog = false
+                                Toast.makeText(context, "Verification email sent. Please verify.", Toast.LENGTH_LONG).show()
+                            } else {
+                                Toast.makeText(context, "Failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                ) { Text(if (appState.language == "English") "Save" else "सहेजें") }
             },
             dismissButton = {
-                TextButton(onClick = { showChangeEmailDialog = false }) { Text(if (appState.language == "English") "Cancel" else "रद्द करें") }
+                TextButton(onClick = { if (!isLoading) showChangeEmailDialog = false }) { Text(if (appState.language == "English") "Cancel" else "रद्द करें") }
             }
         )
     }
 
     if (showChangePasswordDialog) {
         var tempPassword by remember { mutableStateOf("") }
+        var isLoading by remember { mutableStateOf(false) }
         AlertDialog(
-            onDismissRequest = { showChangePasswordDialog = false },
+            onDismissRequest = { if (!isLoading) showChangePasswordDialog = false },
             title = { Text("Change Password") },
             text = {
                 OutlinedTextField(
@@ -256,10 +296,24 @@ fun SettingsScreen(onLogout: () -> Unit) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = { showChangePasswordDialog = false }) { Text("Save") }
+                TextButton(
+                    enabled = !isLoading,
+                    onClick = {
+                        isLoading = true
+                        auth.currentUser?.updatePassword(tempPassword)?.addOnCompleteListener { task ->
+                            isLoading = false
+                            if (task.isSuccessful) {
+                                showChangePasswordDialog = false
+                                Toast.makeText(context, "Password updated successfully", Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(context, "Failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                ) { Text("Save") }
             },
             dismissButton = {
-                TextButton(onClick = { showChangePasswordDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { if (!isLoading) showChangePasswordDialog = false }) { Text("Cancel") }
             }
         )
     }

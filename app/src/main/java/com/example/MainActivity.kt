@@ -22,6 +22,7 @@ import com.example.ui.screens.SplashScreen
 import com.example.ui.state.AppState
 import com.example.ui.state.LocalAppState
 import com.example.ui.theme.MyApplicationTheme
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,9 +51,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation() {
     var currentScreen by remember { mutableStateOf("splash") }
+    val auth = remember { FirebaseAuth.getInstance() }
 
     when (currentScreen) {
-        "splash" -> SplashScreen(onNavigateNext = { currentScreen = "login" })
+        "splash" -> SplashScreen(onNavigateNext = {
+            if (auth.currentUser != null) {
+                currentScreen = "main"
+            } else {
+                currentScreen = "login"
+            }
+        })
         "login" -> LoginScreen(
             onLoginSuccess = { currentScreen = "main" },
             onNavigateToRegister = { currentScreen = "register" }
@@ -61,6 +69,9 @@ fun AppNavigation() {
             onRegisterSuccess = { currentScreen = "main" },
             onNavigateToLogin = { currentScreen = "login" }
         )
-        "main" -> MainScreen(onLogout = { currentScreen = "login" })
+        "main" -> MainScreen(onLogout = {
+            auth.signOut()
+            currentScreen = "login"
+        })
     }
 }

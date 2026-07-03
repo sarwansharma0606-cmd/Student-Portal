@@ -19,6 +19,9 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.components.GlassCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.google.firebase.auth.FirebaseAuth
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun RegisterScreen(onRegisterSuccess: () -> Unit, onNavigateToLogin: () -> Unit) {
@@ -28,6 +31,8 @@ fun RegisterScreen(onRegisterSuccess: () -> Unit, onNavigateToLogin: () -> Unit)
     var passwordVisible by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val auth = FirebaseAuth.getInstance()
 
     Box(
         modifier = Modifier
@@ -100,11 +105,27 @@ fun RegisterScreen(onRegisterSuccess: () -> Unit, onNavigateToLogin: () -> Unit)
 
                     Button(
                         onClick = {
-                            coroutineScope.launch {
+                            if (email.isNotEmpty() && password.isNotEmpty() && name.isNotEmpty()) {
                                 isLoading = true
-                                delay(1500) // Simulate network call
-                                isLoading = false
-                                onRegisterSuccess()
+                                auth.createUserWithEmailAndPassword(email, password)
+                                    .addOnCompleteListener { task ->
+                                        if (task.isSuccessful) {
+                                            val user = auth.currentUser
+                                            val profileUpdates = com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                                                .setDisplayName(name)
+                                                .build()
+                                            
+                                            user?.updateProfile(profileUpdates)?.addOnCompleteListener {
+                                                isLoading = false
+                                                onRegisterSuccess()
+                                            }
+                                        } else {
+                                            isLoading = false
+                                            Toast.makeText(context, "Registration failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                            } else {
+                                Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier

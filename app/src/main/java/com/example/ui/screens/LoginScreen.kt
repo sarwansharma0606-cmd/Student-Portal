@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.components.GlassCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.google.firebase.auth.FirebaseAuth
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit, onNavigateToRegister: () -> Unit) {
@@ -31,6 +34,8 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onNavigateToRegister: () -> Unit) {
     var isLoading by remember { mutableStateOf(false) }
     var rememberMe by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val auth = FirebaseAuth.getInstance()
 
     Box(
         modifier = Modifier
@@ -111,11 +116,19 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onNavigateToRegister: () -> Unit) {
 
                     Button(
                         onClick = {
-                            coroutineScope.launch {
+                            if (email.isNotEmpty() && password.isNotEmpty()) {
                                 isLoading = true
-                                delay(1500) // Simulate network call
-                                isLoading = false
-                                onLoginSuccess()
+                                auth.signInWithEmailAndPassword(email, password)
+                                    .addOnCompleteListener { task ->
+                                        isLoading = false
+                                        if (task.isSuccessful) {
+                                            onLoginSuccess()
+                                        } else {
+                                            Toast.makeText(context, "Login failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                            } else {
+                                Toast.makeText(context, "Please enter email and password", Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier

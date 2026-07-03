@@ -1,21 +1,31 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Student Portal App (Native Android)
 
-# Run and deploy your AI Studio app
+This project is a native Android application built with **Kotlin** and **Jetpack Compose**. It is NOT a Next.js web application, so it does not use or require Capacitor. 
 
-This contains everything you need to run your app locally.
+## Build Android APK
 
-View your app in AI Studio: https://ai.studio/apps/016366b8-22f9-4b60-bd7e-e8750c9cadd8
+Since this is a native Android project, you can build the APK directly using Android's native build system (Gradle).
 
-## Run Locally
+### Generating a Debug APK
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+To generate a debug APK, run the following command in the project root:
 
+```bash
+gradle assembleDebug
+```
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
+The generated APK will be located at:
+`app/build/outputs/apk/debug/app-debug.apk`
+
+Note: A copy of the debug APK has already been generated and is available in the `APK_DOWNLOAD` directory in this workspace.
+
+### Generating a Release APK
+
+To generate a release APK (requires keystore configuration):
+
+```bash
+gradle assembleRelease
+```
+
+The generated release APK will be located at:
+`app/build/outputs/apk/release/app-release.apk`

@@ -29,10 +29,22 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ui.components.GlassCard
+import com.example.ui.state.LocalAppState
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun MainScreen(onLogout: () -> Unit) {
     val navController = rememberNavController()
+    val appState = LocalAppState.current
+    val auth = FirebaseAuth.getInstance()
+    
+    LaunchedEffect(Unit) {
+        val user = auth.currentUser
+        if (user != null) {
+            appState.userName = user.displayName ?: "Student"
+            appState.userEmail = user.email ?: ""
+        }
+    }
 
     Scaffold(
         bottomBar = {
